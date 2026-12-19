@@ -96,5 +96,6 @@ th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--borda)
 
 nav .usuario { margin-left: auto; align-self: center; color: #d6eeef; font-size: .9rem; }
 nav button { padding: .35rem .75rem; }
+.faixa-demo { margin: 0; padding: .5rem 1rem; background: #fff3cd; color: #5c4400; font-size: .9rem; text-align: center; }
 .entrada { max-width: 24rem; padding-top: 4rem; }
 .entrada button { width: 100%; }

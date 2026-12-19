@@ -34,7 +34,11 @@ export function criarApp(pool) {
   const eventos = criarEventos();
   const auth = criarAutenticacao(pool);
 
+  const demo = process.env.MODO_DEMO === '1';
+
   app.disable('x-powered-by');
+  // Na demonstração há um proxy com HTTPS na frente: confia no que ele informa.
+  if (demo) app.set('trust proxy', true);
   app.use(express.static(fileURLToPath(new URL('../public', import.meta.url))));
 
   const api = express.Router();
@@ -86,6 +90,7 @@ export function criarApp(pool) {
   // Públicas: a TV da sala de espera não faz login e os eventos não levam dados.
   api.get('/eventos', eventos.assinar);
   api.get('/painel', async (req, res) => res.json(await servico.painel()));
+  api.get('/demo', (req, res) => res.json({ demo }));
   api.post('/login', auth.entrar);
   api.post('/logout', auth.sair);
 

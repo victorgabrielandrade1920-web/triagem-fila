@@ -1,0 +1,5 @@
+services:
+  - type: web
+    name: triagem-fila
+    runtime: docker
+    plan: free

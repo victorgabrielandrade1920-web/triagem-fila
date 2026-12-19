@@ -175,3 +175,15 @@ async function montarMenu(nav) {
 
 const nav = document.querySelector('nav');
 if (nav) tentar(() => montarMenu(nav));
+
+/** Na demonstração online, avisa para não digitar dados reais. O painel fica limpo. */
+async function avisarDemonstracao() {
+  if (location.pathname === '/painel.html') return;
+  const { demo } = await api('/demo');
+  if (!demo) return;
+  const acesso = location.pathname === '/login.html'
+    ? ' Entre com o login admin e a senha demo-triafila.' : '';
+  document.body.prepend(el('p', { class: 'faixa-demo' },
+    `Demonstração: não digite dados reais. Os dados voltam ao início de tempos em tempos.${acesso}`));
+}
+avisarDemonstracao().catch(() => {});

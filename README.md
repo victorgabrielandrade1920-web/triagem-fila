@@ -113,6 +113,13 @@ npm start
 
 Acesse <http://localhost:3000>. No painel, clique em **Ativar som**.
 
+## Demonstração online
+
+O `Dockerfile` e o `render.yaml` publicam uma demonstração no plano grátis do Render, com o
+MySQL no mesmo contêiner (`demo/iniciar.js`). É uma escolha só para demonstração: os dados
+são fictícios e voltam ao início quando o serviço reinicia. Em produção o banco ficaria
+separado, com senha própria e cópias de segurança.
+
 ## Testes
 
 ```powershell
