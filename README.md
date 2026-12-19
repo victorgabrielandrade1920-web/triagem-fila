@@ -7,6 +7,13 @@ e histórico do dia.
 > Projeto de estudo e portfólio. A classificação é uma **simplificação inspirada no
 > Protocolo de Manchester** e não deve ser usada em atendimento real.
 
+## Demonstração
+
+**<https://triagem-fila.onrender.com>** (login `admin`, senha `demo-triafila`)
+
+Está em um plano grátis: depois de um tempo sem uso, o primeiro acesso demora cerca de um
+minuto. Não digite dados reais.
+
 ## Telas do sistema
 
 Os pacientes abaixo são fictícios.
