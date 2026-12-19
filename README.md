@@ -7,6 +7,26 @@ e histórico do dia.
 > Projeto de estudo e portfólio. A classificação é uma **simplificação inspirada no
 > Protocolo de Manchester** e não deve ser usada em atendimento real.
 
+## Telas do sistema
+
+Os pacientes abaixo são fictícios.
+
+### Triagem com sugestão automática de cor
+
+![Tela de triagem com os sinais vitais preenchidos e a cor amarela sugerida](docs/triagem.png)
+
+### Fila: quem está sendo chamado, quem falta e quem já foi
+
+![Tela da fila em três colunas, com pacientes identificados por cor](docs/fila.png)
+
+### Painel da sala de espera
+
+![Painel mostrando a senha P002 chamada para a Triagem 1 e as últimas chamadas](docs/painel.png)
+
+### Histórico do dia
+
+![Histórico com o total por cor e a tabela de atendimentos](docs/historico.png)
+
 ## Tecnologias
 
 - **Back-end:** Node.js, Express 5, API REST
