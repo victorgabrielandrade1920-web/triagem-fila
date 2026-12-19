@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Histórico · TriaFila</title>
+  <link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+  <nav></nav>
+  <main>
+    <h1>Histórico de atendimentos</h1>
+    <label style="max-width: 14rem">Dia <input id="dia" type="date"></label>
+    <div class="indicadores" id="indicadores"></div>
+    <section class="cartao tabela">
+      <table>
+        <thead>
+          <tr><th>Senha</th><th>Paciente</th><th>Cor</th><th>Situação</th><th>Chegada</th><th>Triagem</th><th>Chamada</th><th>Fim</th><th>Desfecho</th></tr>
+        </thead>
+        <tbody id="linhas"></tbody>
+      </table>
+    </section>
+  </main>
+  <script type="module" src="/js/historico.js"></script>
+</body>
+</html>

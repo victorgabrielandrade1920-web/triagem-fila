@@ -1,0 +1,121 @@
+# TriaFila — triagem e fila de atendimento
+
+Sistema web para organizar o fluxo de pacientes em um pronto atendimento: cadastro na
+recepção, classificação de risco por cores, chamada de senhas em um painel em tempo real
+e histórico do dia.
+
+> Projeto de estudo e portfólio. A classificação é uma **simplificação inspirada no
+> Protocolo de Manchester** e não deve ser usada em atendimento real.
+
+## Tecnologias
+
+- **Back-end:** Node.js, Express 5, API REST
+- **Banco:** MySQL 8 (modelo relacional, transações, índices)
+- **Tempo real:** Server-Sent Events (SSE)
+- **Front-end:** HTML, CSS e JavaScript (ES Modules), sem etapa de build
+- **Testes:** `node:test`, com testes de integração contra um MySQL real
+
+## Telas
+
+| Endereço | Quem usa | O que faz |
+|---|---|---|
+| `/` | Recepção | Cadastro rápido e geração de senha |
+| `/triagem.html` | Enfermagem | Chama, classifica e reavalia pacientes |
+| `/consultorio.html` | Médico | Chama por prioridade, inicia e finaliza |
+| `/fila.html` | Equipe | Quem está sendo chamado, quem falta e quem já foi |
+| `/painel.html` | TV da sala de espera | Senha chamada, com aviso sonoro e voz |
+| `/historico.html` | Gestão | Atendimentos do dia e espera média por cor |
+
+## Perfis de acesso
+
+| Perfil | Pode |
+|---|---|
+| Recepção | Cadastrar pacientes |
+| Enfermagem | Chamar para triagem, classificar, ver histórico |
+| Médico | Chamar para consulta, atender, ver histórico |
+| Administrador | Tudo |
+
+As permissões são conferidas no servidor. O painel é público para funcionar na TV.
+
+`npm run db:seed` cria as contas `recepcao`, `enfermagem`, `medico` e `admin`, todas com a
+senha `demo-triafila`. Como essa senha é pública, use-as só no seu computador. Para criar
+uma conta própria:
+
+```powershell
+npm run usuario:criar -- maria MEDICO "Maria Silva"
+```
+
+## Regras de negócio
+
+| Cor | Classificação | Tempo-alvo |
+|---|---|---|
+| Vermelho | Emergência | imediato |
+| Laranja | Muito urgente | 10 min |
+| Amarelo | Urgente | 60 min |
+| Verde | Pouco urgente | 120 min |
+| Azul | Não urgente | 240 min |
+
+- A fila segue: **cor**, depois **prioridade legal**, depois **ordem de chegada**.
+- O sistema sugere a cor pelos sinais vitais e sinais observados. Classificar como menos
+  grave que a sugestão exige justificativa.
+- A reavaliação reposiciona o paciente, e cada classificação fica registrada.
+- Quem passa do tempo-alvo é destacado na tela do consultório.
+- Cada atendimento segue uma sequência fixa de etapas; ações fora de ordem são recusadas.
+
+```
+AGUARDANDO_TRIAGEM → EM_TRIAGEM → AGUARDANDO_ATENDIMENTO → CHAMADO → EM_ATENDIMENTO → FINALIZADO
+                          └──────────────→ NAO_COMPARECEU ←──────┘
+```
+
+## Decisões técnicas
+
+- **Concorrência:** duas salas clicando em "Chamar próximo" ao mesmo tempo nunca recebem o
+  mesmo paciente. A chamada usa uma transação com `SELECT ... FOR UPDATE SKIP LOCKED`.
+- **Senhas sem repetição:** contador diário incrementado de forma atômica no banco.
+- **Privacidade (LGPD):** o painel público mostra apenas o primeiro nome e as iniciais.
+- **Autenticação sem biblioteca externa:** senhas com `scrypt` e sal, sessões de 8 horas no
+  banco (só o hash do token), cookie `HttpOnly` e `SameSite=Strict`, bloqueio após 5 senhas
+  erradas e registro de quem fez cada ação.
+- **SSE em vez de WebSocket:** a comunicação em tempo real é só do servidor para as telas,
+  e o navegador reconecta sozinho.
+
+## Como rodar
+
+Requisitos: Node.js 22.9 ou superior e MySQL 8.
+
+```powershell
+npm install
+Copy-Item .env.example .env   # edite e coloque a senha do seu MySQL
+npm run db:setup              # cria o banco e as tabelas
+npm run db:seed               # contas de demonstração e pacientes fictícios
+npm start
+```
+
+Acesse <http://localhost:3000>. No painel, clique em **Ativar som**.
+
+## Testes
+
+```powershell
+npm test
+```
+
+Os testes de integração **apagam e recriam** o banco `<DB_NAME>_test` (por padrão,
+`triagem_test`), sem tocar no banco principal.
+
+## Estrutura
+
+```
+sql/schema.sql        modelo relacional
+src/domain/           regras de classificação e validação
+src/atendimentos.js   casos de uso e consultas
+src/app.js            rotas HTTP e eventos em tempo real
+public/               telas
+test/                 testes unitários e de integração
+```
+
+## Limitações e próximos passos
+
+- Sem HTTPS próprio: por padrão o servidor só aceita acessos do próprio computador.
+- Tela de gestão de usuários e consulta da auditoria.
+- Relatórios por período e exportação.
+- Docker Compose e publicação de uma demonstração online.

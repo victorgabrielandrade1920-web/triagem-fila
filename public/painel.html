@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel de chamadas · TriaFila</title>
+  <link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body class="painel">
+  <button class="som" id="som">Ativar som</button>
+  <section class="atual" id="atual" aria-live="assertive">
+    <div class="senha" id="senha">—</div>
+    <div class="nome" id="nome">Aguardando chamada</div>
+    <div class="local" id="local"></div>
+  </section>
+  <aside>
+    <h2>Últimas chamadas</h2>
+    <ul class="lista anteriores" id="anteriores"></ul>
+  </aside>
+  <script type="module" src="/js/painel.js"></script>
+</body>
+</html>

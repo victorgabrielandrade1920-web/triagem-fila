@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fila · TriaFila</title>
+  <link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+  <nav></nav>
+  <main>
+    <h1>Fila de atendimento</h1>
+    <section class="cartao linha" id="controles" hidden>
+      <div id="controle-triagem" hidden>
+        <label>Sala de triagem <input id="sala-triagem" value="Triagem 1" maxlength="40"></label>
+        <button id="chamar-triagem">Chamar próximo para triagem</button>
+      </div>
+      <div id="controle-consulta" hidden>
+        <label>Consultório <input id="sala-consultorio" value="Consultório 1" maxlength="40"></label>
+        <button id="chamar-consulta">Chamar próximo para consulta</button>
+      </div>
+    </section>
+    <div class="quadro">
+      <section class="cartao">
+        <h2>Sendo chamado agora</h2>
+        <ul class="lista" id="agora"></ul>
+      </section>
+      <section class="cartao">
+        <h2>Falta chamar</h2>
+        <ul class="lista" id="faltam"></ul>
+      </section>
+      <section class="cartao">
+        <h2>Já foram chamados</h2>
+        <ul class="lista" id="chamados"></ul>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="/js/fila.js"></script>
+</body>
+</html>

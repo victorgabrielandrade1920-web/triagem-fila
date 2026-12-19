@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recepção · TriaFila</title>
+  <link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+  <nav></nav>
+  <main>
+    <h1>Recepção</h1>
+    <div class="colunas">
+      <form class="cartao" id="cadastro">
+        <h2>Cadastro rápido</h2>
+        <label>Nome completo <input name="nome" required minlength="3" maxlength="120" autocomplete="off"></label>
+        <div class="linha">
+          <label>Nascimento <input name="dataNascimento" type="date" required></label>
+          <label>Sexo
+            <select name="sexo" required>
+              <option value="">Selecione</option>
+              <option value="F">Feminino</option>
+              <option value="M">Masculino</option>
+              <option value="O">Outro</option>
+            </select>
+          </label>
+        </div>
+        <label>CPF (opcional) <input name="cpf" inputmode="numeric" maxlength="14" autocomplete="off"></label>
+        <label>Queixa principal <textarea name="queixa" required minlength="3" maxlength="500" rows="2"></textarea></label>
+        <label class="marcacao"><input name="prioridadeLegal" type="checkbox">Prioridade legal (gestante, PcD, autista, lactante). Acima de 60 anos é automática.</label>
+        <button>Gerar senha</button>
+      </form>
+      <section class="cartao">
+        <h2>Aguardando triagem</h2>
+        <ul class="lista" id="fila"></ul>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="/js/recepcao.js"></script>
+</body>
+</html>

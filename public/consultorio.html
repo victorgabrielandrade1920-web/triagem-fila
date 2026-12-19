@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Consultório · TriaFila</title>
+  <link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+  <nav></nav>
+  <main>
+    <h1>Consultório</h1>
+    <div class="colunas">
+      <div>
+        <section class="cartao">
+          <label>Consultório <input id="local" value="Consultório 1" maxlength="40"></label>
+          <button id="chamar">Chamar próximo</button>
+        </section>
+        <section class="cartao">
+          <h2>Chamados e em atendimento</h2>
+          <ul class="lista" id="andamento"></ul>
+        </section>
+      </div>
+      <section class="cartao">
+        <h2>Fila por prioridade</h2>
+        <ul class="lista" id="fila"></ul>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="/js/consultorio.js"></script>
+</body>
+</html>
