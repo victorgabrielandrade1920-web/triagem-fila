@@ -1,0 +1,44 @@
+# Banco e servidor separados, com os dados guardados num volume e uma cópia por dia.
+# Uso: defina DB_PASSWORD no arquivo .env e rode "docker compose up -d --build".
+services:
+  banco:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no arquivo .env}
+      MYSQL_DATABASE: triagem
+    volumes:
+      - dados:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      retries: 30
+
+  sistema: &sistema
+    build:
+      context: .
+      dockerfile: Dockerfile.app
+    restart: unless-stopped
+    depends_on:
+      banco:
+        condition: service_healthy
+    environment: &ambiente
+      DB_HOST: banco
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: triagem
+      DB_REDE_INTERNA: "1"
+    ports:
+      - "127.0.0.1:3000:3000"
+
+  copias:
+    <<: *sistema
+    ports: []
+    user: root
+    environment: *ambiente
+    command: ["sh", "-c", "while true; do node scripts/backup.js; sleep 86400; done"]
+    volumes:
+      - ./backups:/app/backups
+
+volumes:
+  dados:

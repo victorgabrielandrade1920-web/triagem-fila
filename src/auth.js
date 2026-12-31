@@ -68,7 +68,7 @@ export function criarAutenticacao(pool) {
 
       const [[usuario]] = await pool.query('SELECT * FROM usuarios WHERE login = ?', [login]);
       const senhaCorreta = await conferir(senha, usuario?.senha_hash ?? await hashFalso);
-      if (!usuario || !senhaCorreta) throw new ErroDeNegocio('Login ou senha incorretos.', 401);
+      if (!usuario || !senhaCorreta || !usuario.ativo) throw new ErroDeNegocio('Login ou senha incorretos.', 401);
       falhas.delete(chave);
 
       const token = randomBytes(32).toString('hex');
@@ -92,7 +92,7 @@ export function criarAutenticacao(pool) {
       const [[usuario]] = token ? await pool.query(
         `SELECT u.id, u.login, u.nome, u.perfil
            FROM sessoes s JOIN usuarios u ON u.id = s.usuario_id
-          WHERE s.token_hash = ? AND s.expira_em > ?`,
+          WHERE s.token_hash = ? AND s.expira_em > ? AND u.ativo`,
         [hashDoToken(token), new Date()],
       ) : [[]];
       if (!usuario) throw new ErroDeNegocio('Faça login para continuar.', 401);

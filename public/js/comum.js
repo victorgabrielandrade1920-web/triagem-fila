@@ -139,6 +139,8 @@ const paginas = [
   ['/fila.html', 'Fila', ['RECEPCAO', 'ENFERMAGEM', 'MEDICO']],
   ['/painel.html', 'Painel', ['RECEPCAO', 'ENFERMAGEM', 'MEDICO']],
   ['/historico.html', 'Histórico', ['ENFERMAGEM', 'MEDICO']],
+  ['/relatorios.html', 'Relatórios', ['ENFERMAGEM', 'MEDICO']],
+  ['/usuarios.html', 'Usuários', []],
 ];
 
 const podeVer = (perfil, perfis) => perfil === 'ADMIN' || perfis.includes(perfil);

@@ -80,6 +80,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
   nome       VARCHAR(120) NOT NULL,
   perfil     ENUM('RECEPCAO','ENFERMAGEM','MEDICO','ADMIN') NOT NULL,
   senha_hash VARCHAR(200) NOT NULL,
+  ativo      BOOLEAN      NOT NULL DEFAULT TRUE,
   criado_em  DATETIME     NOT NULL,
   UNIQUE KEY uk_usuarios_login (login)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

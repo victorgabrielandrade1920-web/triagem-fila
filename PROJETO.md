@@ -26,6 +26,8 @@ que examina e trata.
 3. **Painel:** a TV da sala de espera mostra e fala a senha chamada.
 4. **Médico:** chama o próximo por prioridade, atende e finaliza.
 5. **Histórico:** mostra os atendimentos do dia e a espera média por cor.
+6. **Relatórios:** somam um período escolhido e exportam uma planilha.
+7. **Usuários:** o administrador cria, edita e desativa as contas.
 
 ## Cores de risco
 
@@ -61,12 +63,14 @@ A ordem da fila é: cor, depois prioridade legal (idosos, por exemplo) e depois 
 - **Login com perfis:** recepção, enfermagem, médico e administrador.
 - **Senhas protegidas:** o banco não guarda a senha em texto.
 - **Privacidade:** o painel mostra só o primeiro nome e as iniciais.
-- **Registro de ações:** fica salvo quem fez cada coisa.
+- **Registro de ações:** fica salvo quem fez cada ação nos atendimentos.
+- **Cópia de segurança:** um comando salva os dados e outro restaura.
+- **Banco separado:** pode ficar em outra máquina, com conexão criptografada.
 
 ## O que ainda falta
 
-- Tela para cadastrar e gerenciar usuários.
-- Relatórios por período e exportação.
-- Separar o banco do servidor e fazer cópias de segurança, para um uso real.
+- Mostrar na tela o registro de ações.
+- Gráficos nos relatórios.
+- Para um uso real: HTTPS, mais cuidados de segurança no banco e revisão por profissionais de saúde.
 
 Para instalar e rodar no computador, veja o [README.md](README.md).

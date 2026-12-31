@@ -4,7 +4,7 @@ import { criarPool } from './db.js';
 const pool = criarPool();
 try {
   await pool.query('SELECT 1 FROM atendimentos LIMIT 1');
-  await pool.query('SELECT 1 FROM usuarios LIMIT 1');
+  await pool.query('SELECT ativo FROM usuarios LIMIT 1');
 } catch (erro) {
   console.error(`Não foi possível acessar o banco: ${erro.message}`);
   console.error('Confira o arquivo .env e rode "npm run db:setup".');

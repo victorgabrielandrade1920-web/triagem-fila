@@ -52,21 +52,23 @@ Os pacientes abaixo são fictícios.
 | `/fila.html` | Equipe | Quem está sendo chamado, quem falta e quem já foi |
 | `/painel.html` | TV da sala de espera | Senha chamada, com aviso sonoro e voz |
 | `/historico.html` | Gestão | Atendimentos do dia e espera média por cor |
+| `/relatorios.html` | Gestão | Totais por período, por cor e por dia, com planilha CSV |
+| `/usuarios.html` | Administrador | Cria, edita e desativa contas e troca senhas |
 
 ## Perfis de acesso
 
 | Perfil | Pode |
 |---|---|
 | Recepção | Cadastrar pacientes |
-| Enfermagem | Chamar para triagem, classificar, ver histórico |
-| Médico | Chamar para consulta, atender, ver histórico |
+| Enfermagem | Chamar para triagem, classificar, ver histórico e relatórios |
+| Médico | Chamar para consulta, atender, ver histórico e relatórios |
 | Administrador | Tudo |
 
 As permissões são conferidas no servidor. O painel é público para funcionar na TV.
 
 `npm run db:seed` cria as contas `recepcao`, `enfermagem`, `medico` e `admin`, todas com a
 senha `demo-triafila`. Como essa senha é pública, use-as só no seu computador. Para criar
-uma conta própria:
+uma conta própria, entre como administrador e abra **Usuários**, ou use o terminal:
 
 ```powershell
 npm run usuario:criar -- maria MEDICO "Maria Silva"
@@ -120,6 +122,32 @@ npm start
 
 Acesse <http://localhost:3000>. No painel, clique em **Ativar som**.
 
+## Atualizando uma instalação antiga
+
+Depois de baixar uma versão nova, rode `npm run db:setup` antes de iniciar. Ele atualiza o
+banco sem apagar os dados.
+
+## Cópia de segurança
+
+```powershell
+npm run db:backup                                           # grava em backups/
+npm run db:restaurar -- backups/ARQUIVO.json.gz             # só em banco vazio
+npm run db:restaurar -- backups/ARQUIVO.json.gz --substituir  # apaga e restaura
+```
+
+Pare o servidor antes de restaurar. O arquivo tem dados de pacientes e não é criptografado:
+guarde em local protegido, fora do computador do banco.
+
+## Banco separado do servidor
+
+- **Banco em outra máquina ou serviço:** no `.env`, preencha `DB_HOST`, `DB_PORT`, `DB_USER`,
+  `DB_PASSWORD` e `DB_NAME`, e use `DB_SSL=1` para criptografar a conexão (`DB_SSL_CA` se o
+  serviço fornecer um certificado próprio).
+- **Com Docker Compose:** defina `DB_PASSWORD` no `.env` e rode `docker compose up -d --build`.
+  Sobem três contêineres: o banco (dados num volume), o sistema e um que faz uma cópia por dia
+  em `backups/`. É um ponto de partida: para uso real faltam HTTPS, um usuário de banco com
+  menos permissões, envio das cópias para outro lugar e limpeza das antigas.
+
 ## Demonstração online
 
 O `Dockerfile` e o `render.yaml` publicam uma demonstração no plano grátis do Render, com o
@@ -150,6 +178,6 @@ test/                 testes unitários e de integração
 ## Limitações e próximos passos
 
 - Sem HTTPS próprio: por padrão o servidor só aceita acessos do próprio computador.
-- Tela de gestão de usuários e consulta da auditoria.
-- Relatórios por período e exportação.
-- Docker Compose e publicação de uma demonstração online.
+- Consulta da auditoria na tela (as alterações de contas ainda não são registradas).
+- Gráficos nos relatórios.
+- HTTPS e usuário de banco com permissões reduzidas no Docker Compose.

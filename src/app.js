@@ -2,6 +2,8 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { criarServico } from './atendimentos.js';
 import { criarAutenticacao, permitir } from './auth.js';
+import { criarRelatorios } from './relatorios.js';
+import { criarGestaoDeUsuarios } from './usuarios.js';
 import { CORES, DISCRIMINADORES, sugerirCor } from './domain/manchester.js';
 import { ErroDeNegocio, lerSinaisParcial } from './domain/validacao.js';
 
@@ -33,6 +35,8 @@ export function criarApp(pool) {
   const servico = criarServico(pool);
   const eventos = criarEventos();
   const auth = criarAutenticacao(pool);
+  const relatorios = criarRelatorios(pool);
+  const usuarios = criarGestaoDeUsuarios(pool);
 
   const demo = process.env.MODO_DEMO === '1';
 
@@ -105,6 +109,29 @@ export function criarApp(pool) {
     const { sinais, avisos, vazio } = lerSinaisParcial(req.body ?? {});
     res.json({ cor: vazio ? null : sugerirCor(sinais), avisos });
   });
+
+  api.get('/relatorios', permitir('ENFERMAGEM', 'MEDICO'),
+    async (req, res) => res.json(await relatorios.periodo(req.query)));
+  api.get('/relatorios/csv', permitir('ENFERMAGEM', 'MEDICO'), async (req, res) => {
+    const { nome, conteudo } = await relatorios.csv(req.query);
+    res.attachment(nome).type('text/csv; charset=utf-8').send(conteudo);
+  });
+
+  // Só o administrador (permitir sem perfis) gerencia contas.
+  const gestao = [permitir(), (req, res, next) => {
+    // A senha da demonstração é pública: qualquer visitante poderia trancar os outros.
+    if (demo && req.method === 'POST') {
+      throw new ErroDeNegocio('Na demonstração online não é possível alterar usuários.', 403);
+    }
+    next();
+  }];
+  api.get('/usuarios', gestao, async (req, res) => res.json(await usuarios.listar()));
+  api.post('/usuarios', gestao,
+    async (req, res) => res.status(201).json(await usuarios.criar(req.body ?? {})));
+  api.post('/usuarios/:id', gestao,
+    async (req, res) => res.json(await usuarios.alterar(idDe(req), req.body ?? {}, req.usuario)));
+  api.post('/usuarios/:id/senha', gestao,
+    async (req, res) => res.json(await usuarios.trocarSenha(idDe(req), req.body?.senha)));
 
   acao('/atendimentos', ['RECEPCAO'], 'cadastrar',
     (req, corpo) => servico.cadastrar(corpo), { status: 201 });

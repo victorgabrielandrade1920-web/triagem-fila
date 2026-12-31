@@ -5,6 +5,7 @@ import { after, before, beforeEach, test } from 'node:test';
 import mysql from 'mysql2/promise';
 import { criarApp } from '../src/app.js';
 import { criarUsuario } from '../src/auth.js';
+import { copiar, restaurar } from '../src/backup.js';
 import { configDoAmbiente, criarPool, prepararBanco } from '../src/db.js';
 
 const base = configDoAmbiente();
@@ -268,4 +269,94 @@ test('bloqueia depois de várias senhas erradas', async () => {
   assert.equal((await entrar('ninguem', 'errada-123')).status, 401);
   for (let i = 0; i < 5; i++) assert.equal((await entrar('recepcao', 'errada-123')).status, 401);
   assert.equal((await entrar('recepcao')).status, 429);
+});
+
+test('só o administrador gerencia usuários, sem expor senhas', async () => {
+  for (const perfil of ['RECEPCAO', 'ENFERMAGEM', 'MEDICO']) {
+    assert.equal((await pedir('/usuarios', undefined, perfil)).status, 403, perfil);
+    assert.equal((await pedir('/usuarios', {}, perfil)).status, 403, perfil);
+  }
+  const { dados } = await pedir('/usuarios');
+  assert.ok(dados.length >= 4);
+  assert.doesNotMatch(JSON.stringify(dados), /hash/);
+});
+
+test('cria conta, troca a senha e desativa, encerrando as sessões', async () => {
+  const conta = { login: 'maria', nome: 'Maria Silva', perfil: 'MEDICO', senha: 'primeira-senha' };
+  const criada = await pedir('/usuarios', conta);
+  assert.equal(criada.status, 201, criada.dados.erro);
+  assert.equal((await pedir('/usuarios', conta)).status, 409);
+  const { id } = criada.dados;
+
+  let sessao = (await entrar('maria', 'primeira-senha')).cookie.split(';')[0];
+  assert.equal((await pedir(`/usuarios/${id}/senha`, { senha: 'curta' })).status, 400);
+  assert.equal((await pedir(`/usuarios/${id}/senha`, { senha: 'segunda-senha' })).status, 200);
+  assert.equal((await pedir('/eu', undefined, sessao)).status, 401);
+  assert.equal((await entrar('maria', 'primeira-senha')).status, 401);
+
+  sessao = (await entrar('maria', 'segunda-senha')).cookie.split(';')[0];
+  const alterada = await pedir(`/usuarios/${id}`, { nome: 'Maria S.', perfil: 'MEDICO', ativo: false });
+  assert.equal(alterada.status, 200, alterada.dados.erro);
+  assert.equal((await pedir('/eu', undefined, sessao)).status, 401);
+  assert.equal((await entrar('maria', 'segunda-senha')).status, 401);
+});
+
+test('o administrador não tranca a própria conta', async () => {
+  const eu = (await pedir('/usuarios')).dados.find((u) => u.login === 'admin');
+  const corpo = { nome: eu.nome, perfil: 'ADMIN', ativo: true };
+  assert.equal((await pedir(`/usuarios/${eu.id}`, { ...corpo, ativo: false })).status, 409);
+  assert.equal((await pedir(`/usuarios/${eu.id}`, { ...corpo, perfil: 'MEDICO' })).status, 409);
+  assert.equal((await pedir(`/usuarios/${eu.id}`, corpo)).status, 200);
+});
+
+test('relatório soma o período e valida as datas', async () => {
+  const a = await classificar('Relatorio Um', 'VERDE');
+  await chamarConsulta();
+  await pedir(`/atendimentos/${a.id}/iniciar`, {});
+  await pedir(`/atendimentos/${a.id}/finalizar`, { desfecho: 'Alta' });
+  await cadastrar('Relatorio Dois');
+  await pool.query("UPDATE atendimentos SET dia = '2020-01-15' WHERE id <> ?", [a.id]);
+
+  const hoje = (await pedir('/relatorios')).dados;
+  assert.equal(hoje.total, 1);
+  assert.equal(hoje.porCor[0].finalizados, 1);
+  assert.equal(hoje.porCor[0].esperaMediaMin, 0);
+  const antigo = (await pedir('/relatorios?de=2020-01-15&ate=2020-01-20')).dados;
+  assert.deepEqual(antigo.porDia.map((d) => [d.dia, d.total]), [['2020-01-15', 1]]);
+  assert.equal((await pedir('/relatorios?de=2001-01-01&ate=2001-01-02')).dados.total, 0);
+
+  for (const ruim of ['de=2026-02-30&ate=2026-03-01', 'de=2026-02-02&ate=2026-02-01', 'de=2020-01-01&ate=2022-01-01']) {
+    assert.equal((await pedir(`/relatorios?${ruim}`)).status, 400, ruim);
+  }
+  assert.equal((await pedir('/relatorios', undefined, 'RECEPCAO')).status, 403);
+});
+
+test('a planilha exportada não executa fórmulas digitadas', async () => {
+  await cadastrar('=HYPERLINK("x")', { queixa: 'Dor; "forte"' });
+  const resposta = await fetch(`${url}/relatorios/csv`, { headers: { Cookie: cookies.ADMIN } });
+  assert.equal(resposta.status, 200);
+  assert.match(resposta.headers.get('content-disposition'), /attachment; filename="?triafila_/);
+  const bytes = Buffer.from(await resposta.arrayBuffer());
+  assert.deepEqual([...bytes.subarray(0, 3)], [0xef, 0xbb, 0xbf]);
+  const texto = bytes.toString('utf8');
+  assert.ok(texto.includes(`"'=HYPERLINK(""x"")";Não;"Dor; ""forte"""`), texto);
+});
+
+test('a cópia de segurança restaura os dados como estavam', async () => {
+  await cadastrar('Copia Teste', { cpf: '52998224725' });
+  const { id } = (await pedir('/triagem/chamar', { local: 'Triagem 1' })).dados;
+  await pedir(`/atendimentos/${id}/triagem`, { cor: 'AMARELO', temperatura: 39.1, discriminadores: ['VOMITO_PERSISTENTE'] });
+
+  // Passa por JSON, como no arquivo gravado em disco.
+  const copia = JSON.parse(JSON.stringify(await copiar(config)));
+  await assert.rejects(restaurar(config, copia), /já tem dados/);
+  await assert.rejects(restaurar(config, {}, { substituir: true }), /não é uma cópia/);
+  await restaurar(config, copia, { substituir: true });
+
+  const depois = await copiar(config);
+  assert.deepEqual(JSON.parse(JSON.stringify(depois.tabelas)), copia.tabelas);
+  // As sessões não vão na cópia: é preciso entrar de novo.
+  for (const perfil of Object.keys(cookies)) {
+    cookies[perfil] = (await entrar(perfil.toLowerCase())).cookie?.split(';')[0];
+  }
 });

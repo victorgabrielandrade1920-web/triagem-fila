@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relatórios · TriaFila</title>
+  <link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+  <nav></nav>
+  <main>
+    <h1>Relatórios por período</h1>
+    <form id="filtro" class="linha" style="max-width: 36rem; align-items: end">
+      <label>De <input name="de" type="date" required></label>
+      <label>Até <input name="ate" type="date" required></label>
+      <label><button>Ver relatório</button></label>
+    </form>
+    <p><a id="exportar" download hidden>Baixar planilha (CSV)</a></p>
+    <div class="indicadores" id="indicadores"></div>
+    <section class="cartao tabela">
+      <h2>Por cor</h2>
+      <table>
+        <thead><tr><th>Cor</th><th>Atendimentos</th><th>Finalizados</th><th>Não compareceram</th><th>Espera média</th></tr></thead>
+        <tbody id="cores"></tbody>
+      </table>
+    </section>
+    <section class="cartao tabela">
+      <h2>Por dia</h2>
+      <table>
+        <thead><tr><th>Dia</th><th>Atendimentos</th><th>Finalizados</th><th>Não compareceram</th><th>Espera média</th></tr></thead>
+        <tbody id="dias"></tbody>
+      </table>
+    </section>
+  </main>
+  <script type="module" src="/js/relatorios.js"></script>
+</body>
+</html>

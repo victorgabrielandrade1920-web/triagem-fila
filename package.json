@@ -13,6 +13,8 @@
     "db:setup": "node --env-file-if-exists=.env scripts/setup-db.js",
     "db:seed": "node --env-file-if-exists=.env scripts/seed.js",
     "usuario:criar": "node --env-file-if-exists=.env scripts/criar-usuario.js",
+    "db:backup": "node --env-file-if-exists=.env scripts/backup.js",
+    "db:restaurar": "node --env-file-if-exists=.env scripts/restaurar.js",
     "test": "node --env-file-if-exists=.env --test --test-concurrency=1"
   },
   "dependencies": {
